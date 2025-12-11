@@ -4,12 +4,9 @@ import javafx.scene.control.Alert;
 import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.CORBA_IDLs.MovieBookingCommon.AuthenticationException;
 import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.CORBA_IDLs.MovieBookingCommon.Movie;
 import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.CORBA_IDLs.MovieBookingCommon.Genre;
-import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.CORBA_IDLs.MovieBookingCommon.Schedule;
-import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.Client_Java.Admin_Side.MovieMVCs.MovieModel;
+import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.Client_Java.Admin_Side.AdminParentModel;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,18 +14,15 @@ import java.util.stream.Collectors;
 public class DashboardController {
 
     private final DashboardModel dashboardModel;
-    private final MovieModel movieModel;
     private final DashboardView view;
     private final int currentAdminId;
 
     private Movie[] cachedAllMovies = new Movie[0];
     private Genre[] cachedGenres = new Genre[0];
 
-    public DashboardController(int adminId, DashboardModel dashboardModel, MovieModel movieModel,
-                               DashboardView view, AdminDashboardNavManager navManager) {
+    public DashboardController(int adminId, DashboardModel dashboardModel, DashboardView view, AdminDashboardNavManager navManager) {
         this.currentAdminId = adminId;
         this.dashboardModel = dashboardModel;
-        this.movieModel = movieModel;
         this.view = view;
     }
 
@@ -63,7 +57,7 @@ public class DashboardController {
 
     private void loadGenres() {
         try {
-            cachedGenres = movieModel.getAllGenres();
+            cachedGenres = AdminParentModel.adminServices.getAllGenres(currentAdminId);
             List<String> genreNames = Arrays.stream(cachedGenres)
                     .map(g -> g.genreName)
                     .collect(Collectors.toList());
@@ -90,13 +84,14 @@ public class DashboardController {
 
     private void loadAllMovieData(String genreName) {
         try {
+            // Get all movies
             if (cachedAllMovies.length == 0) {
-                cachedAllMovies = movieModel.getAllMovies();
+                cachedAllMovies = AdminParentModel.adminServices.getAllMovies(currentAdminId);
             }
 
             List<Movie> moviesToFilter = Arrays.asList(cachedAllMovies);
 
-            // Filter by genre if selected (note: getMoviesByGenre is not implemented in servant)
+            // Filter by genre if selected
             if (genreName != null && !genreName.isEmpty() && !"All Genres".equals(genreName)) {
                 int genreId = Arrays.stream(cachedGenres)
                         .filter(g -> g.genreName.equals(genreName))
@@ -105,10 +100,11 @@ public class DashboardController {
                         .orElse(0);
 
                 if (genreId > 0) {
-                    // Since getMoviesByGenre is not implemented, filter manually
-                    // This would require getting genre info for each movie from movie_genres table
-                    // For now, we'll show all movies
-                    System.out.println("Genre filtering not fully implemented yet");
+                    try {
+                        moviesToFilter = Arrays.asList(dashboardModel.getMoviesByGenre(currentAdminId, genreId));
+                    } catch (Exception e) {
+                        System.err.println("Error filtering by genre: " + e.getMessage());
+                    }
                 }
             }
 
@@ -123,72 +119,18 @@ public class DashboardController {
 
     private void handleGenreFilterChange() {
         String selectedGenre = view.getSelectedGenre();
+        // Reload all movies when genre changes
+        cachedAllMovies = new Movie[0];
         loadAllMovieData(selectedGenre);
     }
 
     private void filterAndDisplayMovies(List<Movie> moviesToFilter) {
-        LocalDate today = LocalDate.now();
-        List<Movie> nowShowing = new java.util.ArrayList<>();
-        List<Movie> upcoming = new java.util.ArrayList<>();
-        List<Movie> done = new java.util.ArrayList<>();
-        List<Movie> allMoviesFiltered = new java.util.ArrayList<>();
-
-        for (Movie movie : moviesToFilter) {
-            allMoviesFiltered.add(movie);
-
-            try {
-                // Get schedules for this movie to determine its status
-                Schedule[] schedules = movieModel.getSchedulesByMovie(currentAdminId, movie.movieId);
-
-                if (schedules == null || schedules.length == 0) {
-                    // No schedules - consider as upcoming or unknown
-                    upcoming.add(movie);
-                    continue;
-                }
-
-                // Parse schedule dates to determine movie status
-                LocalDate earliestDate = null;
-                LocalDate latestDate = null;
-
-                for (Schedule schedule : schedules) {
-                    try {
-                        // Parse the schedule date (format: YYYY-MM-DD)
-                        LocalDate scheduleDate = LocalDate.parse(schedule.screeningDate);
-
-                        if (earliestDate == null || scheduleDate.isBefore(earliestDate)) {
-                            earliestDate = scheduleDate;
-                        }
-                        if (latestDate == null || scheduleDate.isAfter(latestDate)) {
-                            latestDate = scheduleDate;
-                        }
-                    } catch (Exception e) {
-                        System.err.println("Error parsing date for schedule: " + schedule.scheduleId);
-                    }
-                }
-
-                // Categorize based on dates
-                if (earliestDate != null && latestDate != null) {
-                    if (latestDate.isBefore(today)) {
-                        // All schedules have passed
-                        done.add(movie);
-                    } else if (earliestDate.isAfter(today)) {
-                        // All schedules are in the future
-                        upcoming.add(movie);
-                    } else {
-                        // At least one schedule is today or ongoing
-                        nowShowing.add(movie);
-                    }
-                } else {
-                    // Could not determine - default to upcoming
-                    upcoming.add(movie);
-                }
-
-            } catch (Exception e) {
-                System.err.println("Error determining movie status for: " + movie.movieTitle);
-                // Default to upcoming if error
-                upcoming.add(movie);
-            }
-        }
+        // For now, show all movies in all tabs
+        // TODO: Implement proper status categorization based on schedule dates
+        List<Movie> allMoviesFiltered = new java.util.ArrayList<>(moviesToFilter);
+        List<Movie> nowShowing = new java.util.ArrayList<>(moviesToFilter);
+        List<Movie> upcoming = new java.util.ArrayList<>(moviesToFilter);
+        List<Movie> done = new java.util.ArrayList<>(moviesToFilter);
 
         // Update all table views
         view.setAllMoviesTableData(allMoviesFiltered);
@@ -224,29 +166,21 @@ public class DashboardController {
             // Load analytics for the selected movie
             double revenue = dashboardModel.getMovieRevenue(currentAdminId, movie.movieId);
 
-            // Calculate average occupancy across all schedules for this movie
-            Schedule[] schedules = movieModel.getSchedulesByMovie(currentAdminId, movie.movieId);
-            double totalOccupancy = 0.0;
-            int validSchedules = 0;
-
-            if (schedules != null && schedules.length > 0) {
-                for (Schedule schedule : schedules) {
-                    try {
-                        double occupancy = dashboardModel.getScheduleOccupancy(currentAdminId, schedule.scheduleId);
-                        totalOccupancy += occupancy;
-                        validSchedules++;
-                    } catch (Exception e) {
-                        System.err.println("Error getting occupancy for schedule " + schedule.scheduleId);
-                    }
-                }
+            // For occupancy, we'll use schedule ID 0 as a placeholder or calculate differently
+            // You may need to modify this based on your actual implementation
+            double avgOccupancy = 0.0;
+            try {
+                // This is a placeholder - you'll need to implement proper schedule lookup
+                avgOccupancy = dashboardModel.getScheduleOccupancy(currentAdminId, 1);
+            } catch (Exception e) {
+                System.err.println("Could not get occupancy: " + e.getMessage());
             }
-
-            double avgOccupancy = validSchedules > 0 ? totalOccupancy / validSchedules : 0.0;
 
             view.updateMovieAnalytics(movie.movieTitle, revenue, avgOccupancy);
 
         } catch (Exception e) {
             System.err.println("Error loading movie analytics: " + e.getMessage());
+            view.updateMovieAnalytics(movie.movieTitle, 0.0, 0.0);
         }
     }
 
@@ -261,13 +195,11 @@ public class DashboardController {
 
             String salesReport = dashboardModel.generateSalesReport(currentAdminId, startDate, endDate);
 
-            // Parse the sales report to extract standard and VIP ticket counts
-            // Format expected: "Standard: X, VIP: Y" or similar
-            // This depends on how generateSalesReport is implemented
-            // For now, we'll set dummy values - you'll need to parse the actual report
+            // For now, set placeholder values
+            // TODO: Parse the sales report string to extract actual values
             view.updateDetailedSalesReport(0, 0);
 
-            System.out.println("Sales Report: " + salesReport);
+            System.out.println("Sales Report Generated: " + salesReport);
 
         } catch (Exception e) {
             System.err.println("Error loading sales report: " + e.getMessage());

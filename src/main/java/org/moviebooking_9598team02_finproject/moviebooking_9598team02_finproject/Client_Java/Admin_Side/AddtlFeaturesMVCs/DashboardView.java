@@ -1,12 +1,11 @@
 package org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.Client_Java.Admin_Side.AddtlFeaturesMVCs;
 
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.CORBA_IDLs.MovieBookingCommon.Movie;
-import org.moviebooking_9598team02_finproject.moviebooking_9598team02_finproject.CORBA_IDLs.MovieBookingCommon.Schedule;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -39,7 +38,7 @@ public class DashboardView {
     @FXML private TableColumn<Movie, Integer> nsColId;
     @FXML private TableColumn<Movie, String> nsColTitle;
     @FXML private TableColumn<Movie, String> nsColGenre;
-    @FXML private TableColumn<Movie, Integer> nsColBookings;
+    @FXML private TableColumn<Movie, String> nsColBookings;
 
     // Upcoming Table Columns
     @FXML private TableColumn<Movie, Integer> upColId;
@@ -57,7 +56,7 @@ public class DashboardView {
     @FXML private TableColumn<Movie, Integer> topColId;
     @FXML private TableColumn<Movie, String> topColTitle;
     @FXML private TableColumn<Movie, String> topColGenre;
-    @FXML private TableColumn<Movie, Integer> topColBookings;
+    @FXML private TableColumn<Movie, String> topColBookings;
 
     @FXML
     public void initialize() {
@@ -65,48 +64,133 @@ public class DashboardView {
     }
 
     private void setupTableColumns() {
+        // ===================================================================
+        // CRITICAL: CORBA-generated classes have PUBLIC FIELDS, not getters
+        // We must use lambda expressions to access the fields directly
+        // ===================================================================
+
         // Configure All Movies Table
-        allColId.setCellValueFactory(new PropertyValueFactory<>("movieId"));
-        allColTitle.setCellValueFactory(new PropertyValueFactory<>("movieTitle"));
-        allColGenre.setCellValueFactory(cellData -> new SimpleStringProperty("N/A")); // Genre needs separate lookup
-        allColStatus.setCellValueFactory(cellData -> new SimpleStringProperty("Active")); // Status placeholder
+        if (allColId != null) {
+            allColId.setCellValueFactory(cellData ->
+                    new SimpleIntegerProperty(cellData.getValue().movieId).asObject()
+            );
+        }
+        if (allColTitle != null) {
+            allColTitle.setCellValueFactory(cellData ->
+                    new SimpleStringProperty(cellData.getValue().movieTitle)
+            );
+        }
+        if (allColGenre != null) {
+            allColGenre.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("Action") // Placeholder
+            );
+        }
+        if (allColStatus != null) {
+            allColStatus.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("Active") // Placeholder
+            );
+        }
 
         // Configure Now Showing Table
-        nsColId.setCellValueFactory(new PropertyValueFactory<>("movieId"));
-        nsColTitle.setCellValueFactory(new PropertyValueFactory<>("movieTitle"));
-        nsColGenre.setCellValueFactory(cellData -> new SimpleStringProperty("N/A"));
-        nsColBookings.setCellValueFactory(cellData -> new SimpleStringProperty("N/A")); // Bookings need calculation
+        if (nsColId != null) {
+            nsColId.setCellValueFactory(cellData ->
+                    new SimpleIntegerProperty(cellData.getValue().movieId).asObject()
+            );
+        }
+        if (nsColTitle != null) {
+            nsColTitle.setCellValueFactory(cellData ->
+                    new SimpleStringProperty(cellData.getValue().movieTitle)
+            );
+        }
+        if (nsColGenre != null) {
+            nsColGenre.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("Action") // Placeholder
+            );
+        }
+        if (nsColBookings != null) {
+            nsColBookings.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("0") // Placeholder
+            );
+        }
 
         // Configure Upcoming Table
-        upColId.setCellValueFactory(new PropertyValueFactory<>("movieId"));
-        upColTitle.setCellValueFactory(new PropertyValueFactory<>("movieTitle"));
-        upColGenre.setCellValueFactory(cellData -> new SimpleStringProperty("N/A"));
-        upColRelease.setCellValueFactory(cellData -> new SimpleStringProperty("TBA"));
+        if (upColId != null) {
+            upColId.setCellValueFactory(cellData ->
+                    new SimpleIntegerProperty(cellData.getValue().movieId).asObject()
+            );
+        }
+        if (upColTitle != null) {
+            upColTitle.setCellValueFactory(cellData ->
+                    new SimpleStringProperty(cellData.getValue().movieTitle)
+            );
+        }
+        if (upColGenre != null) {
+            upColGenre.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("Action") // Placeholder
+            );
+        }
+        if (upColRelease != null) {
+            upColRelease.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("TBA") // Placeholder
+            );
+        }
 
         // Configure Done Table
-        doneColId.setCellValueFactory(new PropertyValueFactory<>("movieId"));
-        doneColTitle.setCellValueFactory(new PropertyValueFactory<>("movieTitle"));
-        doneColGenre.setCellValueFactory(cellData -> new SimpleStringProperty("N/A"));
-        doneColRevenue.setCellValueFactory(cellData -> new SimpleStringProperty("₱0.00"));
+        if (doneColId != null) {
+            doneColId.setCellValueFactory(cellData ->
+                    new SimpleIntegerProperty(cellData.getValue().movieId).asObject()
+            );
+        }
+        if (doneColTitle != null) {
+            doneColTitle.setCellValueFactory(cellData ->
+                    new SimpleStringProperty(cellData.getValue().movieTitle)
+            );
+        }
+        if (doneColGenre != null) {
+            doneColGenre.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("Action") // Placeholder
+            );
+        }
+        if (doneColRevenue != null) {
+            doneColRevenue.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("₱0.00") // Placeholder
+            );
+        }
 
         // Configure Top Movies Table
-        topColId.setCellValueFactory(new PropertyValueFactory<>("movieId"));
-        topColTitle.setCellValueFactory(new PropertyValueFactory<>("movieTitle"));
-        topColGenre.setCellValueFactory(cellData -> new SimpleStringProperty("N/A"));
-        topColBookings.setCellValueFactory(cellData -> new SimpleStringProperty("N/A"));
+        if (topColId != null) {
+            topColId.setCellValueFactory(cellData ->
+                    new SimpleIntegerProperty(cellData.getValue().movieId).asObject()
+            );
+        }
+        if (topColTitle != null) {
+            topColTitle.setCellValueFactory(cellData ->
+                    new SimpleStringProperty(cellData.getValue().movieTitle)
+            );
+        }
+        if (topColGenre != null) {
+            topColGenre.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("Action") // Placeholder
+            );
+        }
+        if (topColBookings != null) {
+            topColBookings.setCellValueFactory(cellData ->
+                    new SimpleStringProperty("0") // Placeholder
+            );
+        }
     }
 
     // Getters
     public String getSelectedGenre() {
-        return genreComboBox.getValue();
+        return genreComboBox != null ? genreComboBox.getValue() : null;
     }
 
     public LocalDate getStartDate() {
-        return startDatePicker.getValue();
+        return startDatePicker != null ? startDatePicker.getValue() : null;
     }
 
     public LocalDate getEndDate() {
-        return endDatePicker.getValue();
+        return endDatePicker != null ? endDatePicker.getValue() : null;
     }
 
     // Event Handlers
@@ -176,18 +260,30 @@ public class DashboardView {
     }
 
     public void updateSystemTotalRevenue(double revenue) {
-        systemTotalRevenueResult.setText(String.format("₱ %,.2f", revenue));
+        if (systemTotalRevenueResult != null) {
+            systemTotalRevenueResult.setText(String.format("₱ %,.2f", revenue));
+        }
     }
 
     public void updateMovieAnalytics(String title, double revenue, double occupancyPercentage) {
-        selectedMovieTitleLabel.setText(title);
-        selectedMovieRevenueResult.setText(String.format("₱ %,.2f", revenue));
-        selectedMovieOccupancyResult.setText(String.format("%.1f%%", occupancyPercentage));
+        if (selectedMovieTitleLabel != null) {
+            selectedMovieTitleLabel.setText(title);
+        }
+        if (selectedMovieRevenueResult != null) {
+            selectedMovieRevenueResult.setText(String.format("₱ %,.2f", revenue));
+        }
+        if (selectedMovieOccupancyResult != null) {
+            selectedMovieOccupancyResult.setText(String.format("%.1f%%", occupancyPercentage));
+        }
     }
 
     public void updateDetailedSalesReport(int standardTickets, int vipTickets) {
-        detailedReportStandardSalesResult.setText(String.format("%,d", standardTickets));
-        detailedReportVipSalesResult.setText(String.format("%,d", vipTickets));
+        if (detailedReportStandardSalesResult != null) {
+            detailedReportStandardSalesResult.setText(String.format("%,d", standardTickets));
+        }
+        if (detailedReportVipSalesResult != null) {
+            detailedReportVipSalesResult.setText(String.format("%,d", vipTickets));
+        }
     }
 
     // Table data setters
